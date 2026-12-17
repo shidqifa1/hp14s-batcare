@@ -1,0 +1,26 @@
+# MOK signing keys and signed modules are machine-specific; generate your own.
+mok/
+dist/
+
+# Kernel module build artifacts
+*.ko
+*.o
+*.mod
+*.mod.c
+.*.cmd
+.module-common.o
+modules.order
+Module.symvers
+
+# Rust build output
+app/target/
+
+# Local ACPI/firmware dumps and test logs
+tables/
+analysis/dsl/
+analysis/ssdt/
+analysis/fwattr_dump.txt
+analysis/state_probe.txt
+
+# Compiled helper binaries
+tools/hpbat

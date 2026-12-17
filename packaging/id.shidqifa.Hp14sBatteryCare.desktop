@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Battery Care HP 14s
+GenericName=Battery Charge Limit
+Comment=Atur batas pengisian baterai HP 14s (80/40, isi penuh 100% sekali)
+Exec=/usr/local/bin/hp14s-batcare-ui
+Icon=hp14s-batcare
+Terminal=false
+Categories=Utility;
+Keywords=battery;charge;limit;hp;power;baterai;
+StartupNotify=true
+StartupWMClass=id.shidqifa.Hp14sBatteryCare

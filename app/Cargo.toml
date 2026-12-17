@@ -1,0 +1,20 @@
+[package]
+name = "hp14s-batcare-ui"
+version = "0.1.0"
+edition = "2021"
+description = "Native GTK4 control panel for HP 14s battery charge limiting"
+
+[[bin]]
+name = "hp14s-batcare-ui"
+path = "src/bin/hp14s-batcare-ui.rs"
+
+[[bin]]
+name = "hp14s-batcare-agent"
+path = "src/bin/hp14s-batcare-agent.rs"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.10" }
+
+[profile.release]
+opt-level = 2
+strip = true

@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""CLI helper for hp14s-batcare."""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+CONFIG_PATH = Path(os.environ.get("HP14S_BATCARE_CONFIG", "/etc/hp14s-batcare.conf"))
+DEFAULTS = {
+    "BATTERY": "BAT0",
+    "AC_SUPPLY": "AC",
+    "STOP_PERCENT": "80",
+    "RESUME_PERCENT": "40",
+    "POLL_SECONDS": "30",
+}
+
+
+def load_config() -> dict[str, str]:
+    cfg = dict(DEFAULTS)
+    if CONFIG_PATH.is_file():
+        for raw in CONFIG_PATH.read_text(encoding="utf-8").splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if not line or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            if key in cfg:
+                cfg[key] = value.strip().strip("\"'")
+    return cfg
+
+
+def read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except OSError as exc:
+        return f"<unavailable: {exc.strerror}>"
+
+
+def main(argv: list[str]) -> int:
+    cfg = load_config()
+    base = Path("/sys/class/power_supply") / cfg["BATTERY"]
+    cap = read_text(base / "capacity")
+    status = read_text(base / "status")
+    behaviour = read_text(base / "charge_behaviour")
+
+    cmd = argv[1] if len(argv) > 1 else "status"
+    if cmd == "status":
+        print(f"Battery          : {cfg['BATTERY']}")
+        print(f"Capacity         : {cap}%")
+        print(f"Status           : {status}")
+        print(f"Charge behaviour : {behaviour}")
+        print(f"Stop threshold   : {cfg['STOP_PERCENT']}%")
+        print(f"Resume threshold : {cfg['RESUME_PERCENT']}%")
+        print(f"Config file      : {CONFIG_PATH}")
+        return 0
+
+    if cmd == "set":
+        if len(argv) != 3:
+            print("usage: hp14s-batcare set auto|inhibit-charge|force-discharge", file=sys.stderr)
+            return 2
+        value = argv[2]
+        if value not in {"auto", "inhibit-charge", "force-discharge"}:
+            print("invalid charge behaviour", file=sys.stderr)
+            return 2
+        path = base / "charge_behaviour"
+        try:
+            path.write_text(value + "\n", encoding="utf-8")
+        except OSError as exc:
+            print(f"error: cannot write {path}: {exc}", file=sys.stderr)
+            if exc.errno == 13:
+                print("hint: run with sudo/pkexec", file=sys.stderr)
+            return 1
+        print(f"charge_behaviour set to: {read_text(path)}")
+        return 0
+
+    if cmd in {"-h", "--help", "help"}:
+        print(
+            "Usage: hp14s-batcare [status]\n"
+            "       hp14s-batcare set <auto|inhibit-charge|force-discharge>\n"
+        )
+        return 0
+
+    print(f"unknown command: {cmd}", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
