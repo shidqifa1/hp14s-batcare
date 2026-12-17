@@ -172,3 +172,10 @@ Uninstall app: `sudo scripts/uninstall_ui.sh`.
 - Modul ini terikat ke kernel `7.0.0-48-generic`; setelah update kernel perlu
   rebuild (`make -C /lib/modules/$(uname -r)/build M=$PWD modules` di
   `kernel/hp-wmi/`) lalu sign ulang dan `install_module.sh`.
+
+## Terkait
+
+- [hp14s-fancontrol](https://github.com/shidqifa1/hp14s-fancontrol) — kontrol
+  fan untuk laptop yang sama (tulis EC `0xDB`/DTMP, plafon 4200 RPM, daemon
+  + CLI dengan batas aman). Panel **Kontrol Fan** di aplikasi desktop ini
+  memakai socket daemon fan tersebut.
